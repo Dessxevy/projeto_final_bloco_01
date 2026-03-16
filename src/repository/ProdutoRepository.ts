@@ -6,4 +6,5 @@ export interface ProdutoRepository {
     listarProdutos(): void;
     atualizarProduto(produto: Produto): void;
     removerProduto(id: number): void;
+    buscarId(id: number): void;
 }

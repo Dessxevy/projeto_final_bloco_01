@@ -2,11 +2,11 @@ import { Produto } from "./Produto";
 
 export class HidratanteFacial extends Produto {
 
-    private _pele: string;
+    private _pele!: string;
 
     constructor(nome: string, id: number, preco: number, categoria: string, pele: string) {
-        super(nome, id, preco, "Hidratnte Facial");
-        this._pele = pele;
+        super(nome, id, preco, categoria = "Hidratante Facial");
+        this.DigitarPele(pele);
     }
 
     public get pele() {
@@ -17,9 +17,8 @@ export class HidratanteFacial extends Produto {
     }
 
     public DigitarPele(tipoDePele: string): void {
-        if (this.pele !== "Mista" && this.pele !== "Oleosa" && this.pele !== "Seca") {
-            console.log("Digite um Tipo de Pele válido: Seca, Mista ou Olesa!");
-            return;
+        if (tipoDePele !== "Mista" && tipoDePele !== "Oleosa" && tipoDePele !== "Seca") {
+           throw new Error("Digite um Tipo de Pele válido: Seca, Mista ou Olesa!");
         }
         this._pele = tipoDePele;
     }
@@ -27,5 +26,6 @@ export class HidratanteFacial extends Produto {
     public visualizar(): void {
         super.visualizar();
         console.log(`Tipo de Pele: ${this.pele}`);
+        console.log(`Categoria: ${this.categoria}`);
     }
 }

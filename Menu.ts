@@ -2,11 +2,14 @@ import teclado = require("readline-sync");
 import { Produto } from "./src/model/Produto";
 import { ProtetorSolar } from "./src/model/ProtetorSolar";
 import { HidratanteFacial } from "./src/model/HidratanteFacial";
+import { ProdutoController } from "./src/controller/ProdutoController";
 
 export function main() {
 
-    const produtos: Produto[] = [];
-    let opcao: number;
+    let produtos: ProdutoController = new ProdutoController();
+
+    let opcao: number, preco: number;
+    let nome: string, categoria: string;
     let continuar = true;
 
     do {
@@ -27,47 +30,74 @@ export function main() {
 
         switch (opcao) {
             case 1:
+                const tipo = ['Protetor Solar', 'Hidratante Facial'];
+
                 console.log("\nCadastrar Produto: \n");
 
-                const tipo = teclado.questionInt("Digite 1 para Protetor Solar ou 2 para Hidratante: ");
-                const nome = teclado.question("Nome do Produto: ");
-                const id = teclado.questionInt("ID do Produto: ");
-                const preco = teclado.questionFloat("Preço do Produto: ");
+                const escolha = teclado.keyInSelect(tipo, "Escolha o tipo do produto: ", { cancel: false });
 
-                if (tipo === 1) {
-                    const fps = teclado.questionInt("FPS do Produto: ");
-                    const protetor = new ProtetorSolar(nome, id, preco, "Protetor Solar", fps);
-                    produtos.push(protetor);
-                    console.log("Protetor Solar cadastrado!");
-                } else if (tipo === 2) {
-                    const tipoPele = teclado.question("Tipo de Pele do Produto: ");
-                    const hidratante = new HidratanteFacial(nome, id, preco, "Hidratante Facial", tipoPele)
-                    produtos.push(hidratante);
-                    console.log("Hidratante Facial cadastrado!");
-                } else {
-                    console.log("Opção inválida!");
+                console.log("Digite o Nome do Produto: ");
+                nome = teclado.question("");
+
+                console.log("Digite o Preço do Produto (R$): ");
+                preco = teclado.questionFloat("");
+
+                const idGerado = Produto.gerarID();
+
+                try {
+                    if (escolha === 0) {
+                        let fps = teclado.questionInt("Fator FPS: ");
+                        const produto = new ProtetorSolar(nome, idGerado, preco, "Protetor Solar", fps);
+                        produtos.cadastrarProduto(produto);
+
+                    } else if (escolha === 1) {
+                        const tipoPele = teclado.question("Tipo de pele (Seca, Mista ou Oleosa): ");
+                        const produto = new HidratanteFacial(nome, idGerado, preco, "Hidratante Facial", tipoPele);
+                        produtos.cadastrarProduto(produto);
+                    }
+                    console.log(`\nProduto cadastrado com sucesso! ID Gerado: ${idGerado}\n`);
+                } catch (erro: any) {
+                    console.log("\nErro no cadastro: " + erro.message);
                 }
                 break;
+
             case 2:
                 console.log("\nListar Produtos: ");
+
+                produtos.listarProdutos();
+
                 break;
 
             case 3:
                 console.log("\nBuscar Produto por ID: ");
+                let idBusca = teclado.questionInt("Digite o ID: ");
+                produtos.buscarId(idBusca);
                 break;
             case 4:
                 console.log("\nAtualizar Produto: ");
+
+                let idAtualizar = teclado.questionInt("Digite o ID do produto: ");
+const produtoAtualizar = produtos.buscarId(idAtualizar);
+
+                if (produtoAtualizar) {
+                    produtoAtualizar.nome = teclado.question("Digite o novo Nome: ");
+                    produtoAtualizar.preco = teclado.questionFloat("Digite o novo Preço (R$): ");
+                    console.log("Produto atualizado com sucesso!");
+                } else {
+                    console.log("\nProduto não encontrado!");
+                }
                 break;
 
             case 5:
                 console.log("\nRemover Produto: ");
+
+                produtos.removerProduto(teclado.questionInt("Digite o ID do produto a ser removido: "));
                 break;
             case 0:
                 continuar = false;
                 break;
             default:
                 console.log("Opção inválida!");
-
         }
         if (opcao !== 0) {
             continuar = teclado.keyInYNStrict("\nDeseja voltar para o menu?: ");

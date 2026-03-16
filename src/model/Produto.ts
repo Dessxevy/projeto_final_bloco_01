@@ -4,6 +4,7 @@ export abstract class Produto {
     private _id: number;
     private _preco: number;
     private _categoria: string;
+    private static contador: number = 0
 
 
     constructor(nome: string, id: number, preco: number, categoria: string) {
@@ -42,11 +43,15 @@ export abstract class Produto {
         this._categoria = categoria;
     }
 
+    public static gerarID(): number {
+        this.contador++
+        return this.contador;
+    }
+
     public visualizar(): void {
         console.log("\nInformações dos Produtos Cadastrados: ");
         console.log(`Nome: ${this._nome}`);
         console.log(`Id: ${this._id}`);
         console.log(`Preço: R$${this._preco.toFixed(2)}`);
-        console.log(`Categoria: ${this._categoria}`);
     }
 }
