@@ -3,6 +3,7 @@ import { Produto } from "./src/model/Produto";
 import { ProtetorSolar } from "./src/model/ProtetorSolar";
 import { HidratanteFacial } from "./src/model/HidratanteFacial";
 import { ProdutoController } from "./src/controller/ProdutoController";
+import { Serum } from "./src/model/Serum";
 
 export function main() {
 
@@ -30,7 +31,7 @@ export function main() {
 
         switch (opcao) {
             case 1:
-                const tipo = ['Protetor Solar', 'Hidratante Facial'];
+                const tipo = ['Protetor Solar', 'Hidratante Facial', 'Serum'];
 
                 console.log("\nCadastrar Produto: \n");
 
@@ -53,6 +54,10 @@ export function main() {
                     } else if (escolha === 1) {
                         const tipoPele = teclado.question("Tipo de pele (Seca, Mista ou Oleosa): ");
                         const produto = new HidratanteFacial(nome, idGerado, preco, "Hidratante Facial", tipoPele);
+                        produtos.cadastrarProduto(produto);
+                    } else if (escolha === 2) {
+                        const tipoAtivo = teclado.question("Tipo de ativo (Retinol ou Vitamina-C): ");
+                        const produto = new Serum(nome, idGerado, preco, "Serum", tipoAtivo);
                         produtos.cadastrarProduto(produto);
                     }
                     console.log(`\nProduto cadastrado com sucesso! ID Gerado: ${idGerado}\n`);
@@ -77,11 +82,23 @@ export function main() {
                 console.log("\nAtualizar Produto: ");
 
                 let idAtualizar = teclado.questionInt("Digite o ID do produto: ");
-const produtoAtualizar = produtos.buscarId(idAtualizar);
+                const produtoAtualizar = produtos.buscarId(idAtualizar);
 
                 if (produtoAtualizar) {
                     produtoAtualizar.nome = teclado.question("Digite o novo Nome: ");
                     produtoAtualizar.preco = teclado.questionFloat("Digite o novo Preço (R$): ");
+
+                    if (produtoAtualizar instanceof ProtetorSolar) {
+                        produtoAtualizar.fps = teclado.questionInt("Digite o novo FPS: ");
+                    } else if (produtoAtualizar instanceof HidratanteFacial) {
+                        let novaPele = teclado.question("Digite o novo Tipo de Pele (Seca, Mista ou Oleosa): ");
+                        produtoAtualizar.DigitarPele (novaPele);
+                    } else if (produtoAtualizar instanceof Serum) {
+                        let novoAtivo = teclado.question("Digite o novo Tipo de Ativo (Retinol ou Vitamina-C): ");
+                        produtoAtualizar.EscolherAtivo (novoAtivo);
+                    }
+
+
                     console.log("Produto atualizado com sucesso!");
                 } else {
                     console.log("\nProduto não encontrado!");
